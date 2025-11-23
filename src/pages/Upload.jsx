@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { uploadImageToCloudinary } from '../utils/cloudinaryUpload';
 import { saveImageToFirestore } from '../utils/firestore';
@@ -6,6 +7,7 @@ import Navbar from '../components/Navbar';
 
 const Upload = () => {
   const { currentUser } = useAuth();
+  const navigate = useNavigate();
   const [dragActive, setDragActive] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadStatus, setUploadStatus] = useState('');
@@ -56,10 +58,10 @@ const Upload = () => {
       
       await saveImageToFirestore(cloudinaryData, currentUser.uid);
       
-      setUploadStatus('Upload successful!');
+      setUploadStatus('Upload successful! Redirecting to dashboard...');
       setTimeout(() => {
-        setUploadStatus('');
-      }, 3000);
+        navigate('/dashboard', { state: { uploadSuccess: true } });
+      }, 2000);
     } catch (error) {
       console.error('Upload error:', error);
       setUploadStatus('Upload failed. Please try again.');
